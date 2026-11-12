@@ -1,0 +1,210 @@
+# 护坡与格埂土方开挖工序 —— 工序报验单 + C.1 + 复测记录 + D.1 + 实测记录
+#
+# 口径（国标）：主控项目必须 100% 合格；一般项目合格率 ≥80% 且不合格点不集中。
+# 「护坡与格埂尺寸」是复合项：宽 / 高各占若干行，检测项目名、项次、合格率跨子项合并。
+type: hupo_gegeng_tufangkaiwa
+title: 护坡与格埂土方开挖
+label_en: Slope Protection and Grid Ridge Earthwork
+category: 土方工程
+category_en: Earthwork
+description: |
+  护坡与格埂土方开挖工序全套资料（工序报验单 → C.1 → 复测 → D.1 → 实测）。
+  尺寸一项在记录表里拆成「宽 / 高」两块，设计值也分开填写。
+
+documents:
+  - name: 工序工程施工质量报验单
+    kind: docx
+    template: public/工序工程施工质量报验单.docx
+    output_name: "工序工程施工质量报验单_{{ separated_item_project_code }}.docx"
+
+  - name: 表C.1护坡与格埂土方开挖工序施工质量验收表
+    kind: docx
+    template: 土石方工程/表C.1护坡与格埂土方开挖工序施工质量验收表.docx
+    output_name: "表C.1护坡与格埂土方开挖工序施工质量验收表_{{ separated_item_project_code }}.docx"
+
+  - name: 现场复测记录表
+    kind: docx
+    template: public/现场复测记录表.docx
+    output_name: "现场复测记录表_{{ separated_item_project_code }}.docx"
+    data: supervisor
+    table: &record_table
+      table_index: 0
+      markers:
+        control: "[[CTRL_ROW]]"
+        general: "[[GEN_ROW]]"
+      columns:
+        category: 0
+        index: 1
+        name: 2
+        design: 3
+        values: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+        rate: 14
+      merge_columns: [1, 2, 3]
+      category_column: 0
+      category_labels:
+        control: 主控项目
+        general: 一般项目
+
+  - name: 表D.1护坡与格埂土方开挖工序施工质量检验表
+    kind: docx
+    template: 土石方工程/表D.1护坡与格埂土方开挖工序施工质量检验表.docx
+    output_name: "表D.1护坡与格埂土方开挖工序施工质量检验表_{{ separated_item_project_code }}.docx"
+
+  - name: 现场实测记录表
+    kind: docx
+    template: public/现场实测记录表.docx
+    output_name: "现场实测记录表_{{ separated_item_project_code }}.docx"
+    data: self
+    table: *record_table
+
+items_auto_fields: false
+supervisor_ratio: 0.2
+
+form_fields:
+  - key: station
+    label: 桩号
+    alias: [桩号]
+    type: text
+    section: 部位信息
+    placeholder: 例：K0+100~K0+200
+    help: 打印在 C.1 / D.1 表头「孔（桩）号」。
+
+  - key: axis_count
+    label: 轴线数量
+    type: number
+    section: 检测数量
+    placeholder: 例：10
+    help: 格埂轴线的检测点数 = 轴线数量。
+
+  - key: slope_count
+    label: 护坡或格埂数量
+    type: number
+    section: 检测数量
+    placeholder: 例：10
+    help: 高程 ×4、尺寸宽/高各 ×2、坡度与平整度各 ×2。
+
+  - key: base_elev
+    label: 底高程
+    type: number
+    unit: m
+    section: 设计参数
+    placeholder: 例：12.35
+
+  - key: gegeng_width
+    label: 格梗宽
+    type: number
+    unit: mm
+    section: 设计参数
+    placeholder: 例：400
+
+  - key: gegeng_height
+    label: 格梗高
+    type: number
+    unit: mm
+    section: 设计参数
+    placeholder: 例：600
+
+  - key: slope_ratio
+    label: 设计坡度（1：x）
+    type: number
+    section: 设计参数
+    placeholder: 例：2（即 1:2）
+    help: 垂直:水平。合格区间为设计值的 ±3%。
+
+items:
+  # ---------------- 主控项目 ----------------
+  - key: axis
+    category: control
+    label: 格埂轴线
+    count_field: axis_count
+    mode: offset
+    pass: [0, 30]
+    decimals: 0
+    aliases:
+      text: 轴线
+      sup_text: 监理轴线
+
+  - key: elev
+    category: control
+    label: 格埂底高程
+    design_field: base_elev
+    design_decimals: 2
+    count_expr: "slope_count * 4"
+    mode: offset
+    pass: [-30, 30]
+    decimals: 0
+    aliases:
+      design: 设计高程
+      text: 高程
+      sup_text: 监理高程
+
+  # ---------------- 一般项目 ----------------
+  # 尺寸是复合项：宽 / 高各自 2×数量 个点，监理各抽 10%
+  - key: size
+    category: general
+    label: 护坡与格埂尺寸
+    count_expr: "slope_count * 4"
+    mode: offset
+    decimals: 0
+    aliases:
+      design: 设计尺寸
+      text: 尺寸
+      rate: 尺寸合格率
+      sup_text: 监理尺寸
+      sup_rate: 监理尺寸合格率
+    parts:
+      - label: 宽
+        design_field: gegeng_width
+        count_expr: "slope_count * 2"
+        pass_pct: [0.01, 0.03]
+        fail_pct: [-0.03, -0.01]
+        fail_ratio: 0.1
+        sup_ratio: 0.1
+      - label: 高
+        design_field: gegeng_height
+        count_expr: "slope_count * 2"
+        pass_pct: [0.01, 0.03]
+        fail_pct: [-0.03, -0.01]
+        fail_ratio: 0.1
+        sup_ratio: 0.1
+
+  - key: grad
+    category: general
+    label: 护坡坡度
+    design_field: slope_ratio
+    design_display: "1:{design}"
+    count_expr: "slope_count * 2"
+    mode: ratio
+    pass_pct: [-0.03, 0.03]
+    fail_pct: [-0.06, -0.04]
+    fail_ratio: 0.1
+    decimals: 2
+    value_format: "1:{v}"
+    aliases:
+      design: 设计坡度
+      text: 坡度
+      rate: 坡度合格率
+      sup_text: 监理坡度
+      sup_rate: 监理坡度合格率
+
+  - key: flat
+    category: general
+    label: 护坡表面平整度
+    count_expr: "slope_count * 2"
+    mode: offset
+    pass: [0, 30]
+    fail: [31, 45]
+    fail_ratio: 0.1
+    decimals: 0
+    aliases:
+      text: 平整度
+      rate: 平整度合格率
+      sup_text: 监理平整度
+      sup_rate: 监理平整度合格率
+
+derived:
+  # 记录表标题：{{类别}}现场实测记录表 / 现场复测记录表
+  - key: 类别
+    expr: "'护坡与格埂土方开挖'"
+
+final_name: "{{ 工序 }}-{{ 单元工程 }}-{{ 分部工程 }}.{ext}"

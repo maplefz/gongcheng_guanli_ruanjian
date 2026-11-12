@@ -1,0 +1,347 @@
+# 基坑土方开挖单元工程施工 —— 5 份成果表
+#
+# 数据口径（国标）：
+#   主控项目：必须 100% 合格，不得有不合格项 → 本规则 fail_ratio 固定 0
+#   一般项目：合格率 ≥ 80%，且不合格点不集中 → fail_ratio 10%，不合格点均匀撒开
+#
+# 窗口输入按「分区」组织：section = 分区标题，note = 分区小字说明，popup = 问号提示。
+# 测点数不是直接输入，而是按规范公式由长度 / 面积推算（count_expr）。
+type: jikeng_tufangkaiwa
+title: 基坑土方开挖单元工程施工
+label_en: Foundation Pit Excavation
+category: 土方工程
+category_en: Foundation
+description: |
+  基坑土方开挖单元工程全套资料：报验单 + 验收表 A.3 + 现场复测记录表 +
+  检验表 B.3 + 现场实测记录表。
+  窗口只填各分区的设计值 / 长度 / 面积，测点数与实测值按规范自动生成；
+  留空的分区整块不出现（B.3 / A.3 对应占位符替换为空文本）。
+
+documents:
+  # 顺序即合并导出的顺序：报验单 → 验收表 → 复测记录 → 检验表 → 实测记录
+  - name: 单元工程施工质量报验单
+    kind: docx
+    template: public/单元工程施工质量报验单.docx
+    output_name: "单元工程施工质量报验单_{{ separated_item_project_code }}.docx"
+
+  - name: 表A.3基坑土方开挖单元工程施工质量验收表
+    kind: docx
+    template: 土石方工程/表A.3基坑土方开挖单元工程施工质量验收表.docx
+    output_name: "表A.3基坑土方开挖单元工程施工质量验收表_{{ separated_item_project_code }}.docx"
+
+  - name: 基坑土方开挖现场复测记录表
+    kind: docx
+    template: 土石方工程/基坑土方开挖现场复测记录表.docx
+    output_name: "基坑土方开挖现场复测记录表_{{ separated_item_project_code }}.docx"
+    # 监理见证数据：测点数 = 自检点数 × supervisor_ratio，最少 1 点
+    data: supervisor
+    table:
+      table_index: 0
+      markers:
+        control: "[[CTRL_ROW]]"
+        general: "[[GEN_ROW]]"
+      columns:
+        category: 0
+        index: 1
+        name: 2
+        design: 3
+        values: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+        rate: 14
+      merge_columns: [1, 2, 3]
+      category_column: 0
+      category_labels:
+        control: 主控项目
+        general: 一般项目
+
+  - name: 表B.3基坑土方开挖单元工程施工质量检验表
+    kind: docx
+    template: 土石方工程/表B.3基坑土方开挖单元工程施工质量检验表.docx
+    output_name: "表B.3基坑土方开挖单元工程施工质量检验表_{{ separated_item_project_code }}.docx"
+
+  - name: 基坑土方开挖现场实测记录表
+    kind: docx
+    template: 土石方工程/基坑土方开挖现场实测记录表.docx
+    output_name: "基坑土方开挖现场实测记录表_{{ separated_item_project_code }}.docx"
+    # 施工单位自检数据
+    data: self
+    table:
+      table_index: 0
+      markers:
+        control: "[[CTRL_ROW]]"
+        general: "[[GEN_ROW]]"
+      columns:
+        category: 0
+        index: 1
+        name: 2
+        design: 3
+        values: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+        rate: 14
+      merge_columns: [1, 2, 3]
+      category_column: 0
+      category_labels:
+        control: 主控项目
+        general: 一般项目
+
+# 工程模式：输入项全部手写（分区 + 小字说明 + popup），不自动展开 items 三字段
+items_auto_fields: false
+# 监理见证抽检比例（四舍五入，最少 1 点）
+supervisor_ratio: 0.2
+
+form_fields:
+  - key: unit_volume
+    label: 单元工程量
+    alias: [单元工程量]
+    # 数值 + 单位：{{单元工程量}} = 输入内容 + 右侧选择的单位（选「自定义」则只留数值）
+    type: measure
+    default_unit: m³          # 不写则用全局默认 m³
+    unit_options: [m, m², m³, t, 个, 自定义]
+    section: 表头信息
+    note: 填写本单元工程的工程量，会打印在验收表 / 检验表表头。
+    placeholder: 例：1200
+
+  # ---------------- 轴线（主控项目） ----------------
+  - key: axis_count
+    label: 轴线条数
+    type: number
+    section: 轴线
+    note: 质量要求：30mm
+    placeholder: 轴线条数
+    popup: 全数检测。监理抽检20%
+    help: 按填入的条数生成 0~30 的实测值，主控项目全部合格。
+
+  # ---------------- 边坡平均坡度（一般项目） ----------------
+  - key: slope_design
+    label: 边坡坡度设计值1:x
+    type: number
+    section: 边坡平均坡度
+    note: 质量要求：不陡于设计坡度
+    placeholder: 例：1.5（表示 1:1.5）
+    help: 填坡比数值，表里显示为「1:设计值」；实测值按坡比生成。
+
+  - key: slope_length
+    label: 边坡长度
+    type: number
+    unit: m
+    section: 边坡平均坡度
+    placeholder: 边坡长度
+    popup: 按走向每5m布置1条测线，按坡向每条测线不少于3个。监理抽检20%
+    help: 测点数 = 向上取整(长度 ÷ 5) × 3，留空则不做本项。
+
+  # ---------------- 马道（台阶）宽度（一般项目） ----------------
+  - key: road_design
+    label: 马道（台阶）宽度设计值
+    type: number
+    unit: cm
+    section: 马道（台阶）宽度
+    note: 质量要求：最大允许偏差为±10cm
+    placeholder: 马道宽度设计值
+    help: 实测值在设计值 ±10cm 内判合格；不合格偏差控制在 -20~-11 或 11~20。
+
+  - key: road_length
+    label: 马道长度
+    type: number
+    unit: m
+    section: 马道（台阶）宽度
+    placeholder: 马道长度
+    popup: 每5m一个断面，不少于3个断面。监理抽检20%
+    help: 测点数 = max(3, 向上取整(长度 ÷ 5))，留空则不做本项。
+
+  # ---------------- 坡脚线位置（一般项目，拆两行） ----------------
+  - key: toe_structure
+    label: 结构要求
+    type: radio
+    options:
+      - label: 有结构要求
+        value: "yes"
+    allow_uncheck: true
+    section: 坡脚线位置
+    note: |-
+      无结构要求：高程允许偏差为-10cm~20cm，平面位置允许偏差为-10cm~20cm；
+      有结构要求：高程允许偏差为0cm~20cm，平面位置允许偏差为0cm~20cm
+    help: 不勾选 = 无结构要求。
+
+  - key: toe_design
+    label: 坡脚线高程
+    type: number
+    unit: cm
+    section: 坡脚线位置
+    placeholder: 坡脚线高程
+    help: 只填入「坡脚线位置（高程）」行的设计值。
+
+  - key: toe_length
+    label: 坡脚线长度
+    type: number
+    unit: m
+    section: 坡脚线位置
+    placeholder: 坡脚线长度
+    popup: 沿坡脚线长度方向每5m布置1个测点。监理抽检20%
+    help: 测点数 = 向上取整(长度 ÷ 5)，留空则不做本项（高程与平面都不生成）。
+
+  # ---------------- 坑底高程（一般项目） ----------------
+  - key: pit_pad
+    label: 垫层
+    type: radio
+    options:
+      - label: 有垫层混凝土
+        value: "yes"
+    allow_uncheck: true
+    section: 坑底高程
+    note: |-
+      有垫层混凝土：±20mm；无垫层混凝土：-20mm~0mm
+    help: 不勾选 = 无垫层混凝土。
+
+  - key: pit_design
+    label: 坑底高程
+    type: number
+    unit: mm
+    section: 坑底高程
+    placeholder: 坑底高程
+    help: 实测值在设计值允许偏差内判合格。
+
+  - key: pit_area
+    label: 基坑面积或基坑数
+    type: number
+    section: 坑底高程
+    placeholder: 基坑面积（m²）或基坑数
+    popup: 每块或每100m²测4点。监理抽检20%
+    help: 测点数 = max(4, 向上取整(面积 ÷ 100 × 4))，留空则不做本项。
+
+# ---------------------------------------------------------------------------
+# 检测项目：表格行块 + B.3/A.3 文本与合格率
+# aliases 决定注入上下文的中文占位符名，模板里直接 {{轴线检查点数}} 即可
+# ---------------------------------------------------------------------------
+items:
+  # 主控项目：轴线，0~30 偏差，全部合格
+  - key: axis
+    category: control
+    label: 轴线
+    design: "0"
+    design_display: "0"
+    count_field: axis_count
+    mode: absolute
+    pass: [0, 30]
+    aliases:
+      count: 轴线检查点数
+      pass: 轴线合格点数
+      rate: 轴线合格率
+      sup_count: 监理轴线抽查点数
+      sup_pass: 监理轴线合格点数
+      sup_rate: 监理轴线合格率
+      text: 轴线
+      sup_text: 监理轴线
+
+  # 一般项目：边坡平均坡度，实测为 1:X 文本
+  - key: slope
+    category: general
+    label: 边坡平均坡度
+    design_field: slope_design
+    design_display: "1:{design}"
+    count_expr: "ceil(slope_length / 5) * 3"
+    mode: ratio
+    pass: [0.02, 0.10]
+    fail: [-0.08, -0.02]
+    fail_ratio: 0.1
+    value_format: "1:{v}"
+    aliases:
+      rate: 边坡合格率
+      sup_rate: 监理边坡合格率
+      design: 边坡设计值
+      text: 边坡
+      sup_text: 监理边坡
+
+  # 一般项目：马道宽度，设计值 ±10cm 合格
+  - key: road
+    category: general
+    label: 马道(台阶)宽度
+    design_field: road_design
+    count_expr: "max(3, ceil(road_length / 5))"
+    mode: offset
+    pass: [-10, 10]
+    fail: [[-20, -11], [11, 20]]
+    fail_ratio: 0.1
+    aliases:
+      rate: 马道合格率
+      sup_rate: 监理马道合格率
+      design: 马道设计值
+      text: 马道
+      sup_text: 监理马道
+
+  # 一般项目：坡脚线位置（高程）—— 扁平两行中的第一行
+  - key: toe_high
+    category: general
+    label: 坡脚线位置（高程）
+    count_expr: "ceil(toe_length / 5)"
+    mode: offset
+    variants:
+      - when: { field: toe_structure, equals: "yes" }
+        design_field: toe_design
+        pass: [0, 20]
+        fail: [[-10, -1], [21, 30]]
+        aliases:
+          rate: 坡脚有结构要求高程合格率
+          sup_rate: 监理坡脚有结构要求高程合格率
+          design: 坡脚有结构要求高程设计值
+          text: 坡脚有结构要求高程
+          sup_text: 监理坡脚有结构要求高程
+      - when: { field: toe_structure, equals: "" }
+        design_field: toe_design
+        pass: [-10, 20]
+        fail: [[-20, -11], [21, 30]]
+        aliases:
+          rate: 坡脚无结构要求高程合格率
+          sup_rate: 监理坡脚无结构要求高程合格率
+          design: 坡脚线高程设计值
+          text: 坡脚无结构要求高程
+          sup_text: 监理坡脚无结构要求高程
+
+  # 一般项目：坡脚线位置（平面位置）—— 扁平两行中的第二行
+  - key: toe_plane
+    category: general
+    label: 坡脚线位置（平面位置）
+    design: "0"
+    count_expr: "ceil(toe_length / 5)"
+    mode: offset
+    variants:
+      - when: { field: toe_structure, equals: "yes" }
+        pass: [0, 20]
+        fail: [[-20, -1], [21, 35]]
+        aliases:
+          rate: 坡脚有结构要求平面合格率
+          sup_rate: 监理坡脚有结构要求平面合格率
+          text: 坡脚有结构要求平面
+          sup_text: 监理坡脚有结构要求平面
+      - when: { field: toe_structure, equals: "" }
+        pass: [-10, 20]
+        fail: [[-20, -11], [21, 35]]
+        aliases:
+          rate: 坡脚无结构要求平面合格率
+          sup_rate: 监理坡脚无结构要求平面合格率
+          text: 坡脚无结构要求平面
+          sup_text: 监理坡脚无结构要求平面
+
+  # 一般项目：坑底高程
+  - key: pit
+    category: general
+    label: 坑底高程
+    design_field: pit_design
+    count_expr: "max(4, ceil(pit_area / 100 * 4))"
+    mode: offset
+    variants:
+      - when: { field: pit_pad, equals: "yes" }
+        pass: [-20, 20]
+        fail: [[-40, -21], [21, 35]]
+      - when: { field: pit_pad, equals: "" }
+        pass: [-20, 0]
+        fail: [[-40, -21], [1, 20]]
+    aliases:
+      count: 坑底高程检查点数
+      pass: 坑底高程合格点数
+      rate: 坑底高程合格率
+      design: 坑底高程设计值
+      sup_count: 监理坑底高程抽查点数
+      sup_pass: 监理坑底高程合格点数
+      sup_rate: 监理坑底高程合格率
+      text: 坑底高程
+      sup_text: 监理坑底高程
+
+final_name: "{{ 工序 }}-{{ 单元工程 }}-{{ 分部工程 }}.{ext}"

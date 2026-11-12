@@ -1,0 +1,21 @@
+# 通用：只导出当前单元工程的「单元工程施工质量报验单」
+#
+# 固定表，无动态数据区、无窗口输入项；占位符全部由数据库 + 项目档案注入。
+type: separated_item_project
+title: 单元工程施工质量报验单
+label_en: Separated Item Project Form
+category: 通用
+category_en: General
+description: |
+  只生成单元工程施工质量报验单，不含检验表 / 验收表 / 记录表。
+
+documents:
+  - name: 单元工程施工质量报验单
+    kind: docx
+    template: public/单元工程施工质量报验单.docx
+    output_name: "单元工程施工质量报验单_{{ separated_item_project_code }}.docx"
+
+# 没有需要用户填的内容，窗口里只有一个「生成」按钮
+form_fields: []
+
+final_name: "{{ 工序 }}-{{ 单元工程 }}-{{ 分部工程 }}.{ext}"

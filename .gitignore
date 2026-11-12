@@ -1,0 +1,37 @@
+node_modules/
+dist/
+.env
+.venv/
+# 注：frontend/src-tauri/ 下的 target / gen / binaries 由该目录自己的 .gitignore 负责
+# （深层文件优先，写在这里的反否定不生效，别再往这里加）。
+.test_tmp/
+
+# --- 运行数据（含 crewmate.db 与人员证件照原图，属业务隐私，禁止上传）---
+data/
+
+# --- Python 缓存 ---
+__pycache__/
+*.py[cod]
+
+# --- 测试缓存 ---
+.pytest_cache/
+
+# --- 测试代码（本地保留，不入库）---
+tests/
+
+# --- 项目文档（本地保留，不入库）---
+docs/
+
+# --- PyInstaller 打包产物（spec 与脚本要保留，只排除产物）---
+backend/build/dist/
+backend/build/work/
+backend/build/build/
+
+# --- 日志 ---
+*.log
+
+# --- 助手/工具的工作记录，非项目代码 ---
+.workbuddy/
+
+# --- Windows 批处理脚本：未跟踪的 bat 一律忽略（如本地上传/同步脚本）---
+*.bat

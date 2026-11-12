@@ -1,0 +1,298 @@
+# 疏浚和清淤单元工程施工 —— 报验单 + A.2 + 复测记录 + B.2 + 实测记录
+#
+# 口径（国标）：主控项目必须 100% 合格；一般项目合格率 ≥80% 且不合格点不集中。
+# 所有检测项由「河道单元长度」推算测点数，设计值多由断面参数计算（design_expr）。
+type: shujun_qingyu
+title: 疏浚和清淤单元工程施工
+label_en: Dredging and Desilting
+category: 土方工程
+category_en: Earthwork
+description: |
+  疏浚和清淤单元工程全套资料。窗口只填河道单元长度与断面设计参数，
+  测点数、实测值、合格率按规范自动生成；留空的分区整块不出现。
+
+documents:
+  # 顺序即合并导出的顺序：报验单 → 验收表 → 复测记录 → 检验表 → 实测记录
+  - name: 单元工程施工质量报验单
+    kind: docx
+    template: public/单元工程施工质量报验单.docx
+    output_name: "单元工程施工质量报验单_{{ separated_item_project_code }}.docx"
+
+  - name: 表A.2疏浚和清淤单元工程施工质量验收表
+    kind: docx
+    template: 土石方工程/表A.2疏浚和清淤单元工程施工质量验收表.docx
+    output_name: "表A.2疏浚和清淤单元工程施工质量验收表_{{ separated_item_project_code }}.docx"
+
+  - name: 现场复测记录表
+    kind: docx
+    template: public/现场复测记录表.docx
+    output_name: "现场复测记录表_{{ separated_item_project_code }}.docx"
+    data: supervisor
+    table: &record_table
+      table_index: 0
+      markers:
+        control: "[[CTRL_ROW]]"
+        general: "[[GEN_ROW]]"
+      columns:
+        category: 0
+        index: 1
+        name: 2
+        design: 3
+        values: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+        rate: 14
+      merge_columns: [1, 2, 3]
+      category_column: 0
+      category_labels:
+        control: 主控项目
+        general: 一般项目
+
+  - name: 表B.2疏浚和清淤单元工程施工质量检验表
+    kind: docx
+    template: 土石方工程/表B.2疏浚和清淤单元工程施工质量检验表.docx
+    output_name: "表B.2疏浚和清淤单元工程施工质量检验表_{{ separated_item_project_code }}.docx"
+
+  - name: 现场实测记录表
+    kind: docx
+    template: public/现场实测记录表.docx
+    output_name: "现场实测记录表_{{ separated_item_project_code }}.docx"
+    data: self
+    table: *record_table
+
+# 输入项全部手写（分区 + 小字说明），不自动展开 items 三字段
+items_auto_fields: false
+supervisor_ratio: 0.2
+
+form_fields:
+  - key: unit_volume
+    label: 单元工程量
+    alias: [单元工程量]
+    type: measure
+    default_unit: m
+    unit_options: [m, m², m³, t, 个, 自定义]
+    section: 表头信息
+    note: 填写本单元工程的工程量，会打印在验收表 / 检验表表头。
+    placeholder: 例：200
+
+  - key: river_length
+    label: 河道单元长度
+    type: number
+    unit: m
+    section: 河道设计参数
+    note: 测点数按「长度 ÷ 50」四舍五入推算，不足 50m 按 1 个单元。
+    placeholder: 例：200
+    help: 影响全部检测项的测点数。
+
+  - key: bed_elevation
+    label: 底高程
+    type: number
+    unit: m
+    section: 河道设计参数
+    placeholder: 例：12.35
+    help: 平均底高程的设计值，实测值略低于该值。
+
+  - key: slope_ratio
+    label: 设计坡比（1：x）
+    type: number
+    section: 河道设计参数
+    placeholder: 例：2（即 1:2）
+    help: 垂直:水平。同时用于断面面积与边坡坡度。
+
+  - key: water_depth
+    label: 设计水深
+    type: number
+    unit: m
+    section: 河道设计参数
+    placeholder: 例：3.5
+    help: 用于计算欠挖极限值（水深 ×5%，且不超过 0.3）。
+
+  - key: bed_width
+    label: 设计底宽
+    type: number
+    unit: m
+    section: 河道设计参数
+    placeholder: 例：20
+    help: 用于计算断面面积与横向浅埂设计值（底宽 ×5%，且不超过 2）。
+
+  - key: river_depth
+    label: 设计河深
+    type: number
+    unit: m
+    section: 河道设计参数
+    placeholder: 例：4
+    help: 用于计算断面面积（梯形：河深 ×（底宽 + 坡比 × 河深））。
+
+# ---------------------------------------------------------------------------
+# 检测项目：表格行块 + B.2/A.2 文本与合格率
+# 测点数 n = max(1, floor(河道单元长度 ÷ 50 + 0.5))
+# ---------------------------------------------------------------------------
+items:
+  # ---------------- 主控项目（必须 100% 合格，不生成不合格点） ----------------
+  - key: avg_elev
+    category: control
+    label: 平均底高程
+    design_field: bed_elevation
+    design_decimals: 2
+    count_expr: "max(1, floor(river_length / 50 + 0.5)) * 5"
+    mode: offset
+    pass: [-0.2, -0.01]
+    decimals: 2
+    aliases:
+      design: 平均底高程设计值
+      text: 平均底高程
+      sup_text: 监理平均底高程
+
+  - key: section_area
+    category: control
+    label: 断面面积
+    design_expr: "round(river_depth * (bed_width + slope_ratio * river_depth), 2)"
+    design_decimals: 2
+    count_expr: "max(1, floor(river_length / 50 + 0.5)) * 5"
+    mode: offset
+    pass_pct: [0.01, 0.03]
+    decimals: 2
+    aliases:
+      design: 断面面积设计值
+      text: 断面面积
+      sup_text: 监理断面面积
+
+  - key: under_dig
+    category: control
+    label: 欠挖极限值
+    design_expr: "round(min(water_depth * 0.05, 0.3), 2)"
+    design_decimals: 2
+    count_expr: "max(1, floor(river_length / 50 + 0.5)) * 10"
+    # 设计值就是允许的欠挖极限，实测值是「欠挖深度」本身（0 ~ 设计值），所以用绝对值
+    mode: absolute
+    pass_pct: [0.05, 0.95]
+    decimals: 2
+    aliases:
+      design: 欠挖极限值设计值
+      text: 欠挖极限值
+      sup_text: 监理欠挖极限值
+
+  - key: slope_toe
+    category: control
+    label: 河底两侧坡脚线1/4河底宽范围最大超深值
+    count_expr: "max(1, floor(river_length / 50 + 0.5)) * 5"
+    mode: offset
+    pass: [0.01, 0.3]
+    decimals: 2
+    aliases:
+      text: 坡脚线超深值
+      sup_text: 监理坡脚线超深值
+
+  - key: mid_deep
+    category: control
+    label: 中间部位最大超深值
+    count_expr: "max(1, floor(river_length / 50 + 0.5))"
+    mode: offset
+    pass: [0.01, 0.4]
+    decimals: 2
+    aliases:
+      text: 中间超深值
+      sup_text: 监理中间超深值
+
+  # ---------------- 一般项目（合格率 ≥80%，不合格点分散） ----------------
+  - key: axis
+    category: general
+    label: 轴线位置
+    count_expr: "max(1, floor(river_length / 50 + 0.5)) * 5"
+    mode: offset
+    pass: [0.01, 1.0]
+    fail: [1.01, 1.5]
+    fail_ratio: 0.1
+    decimals: 2
+    aliases:
+      text: 轴线
+      rate: 轴线合格率
+      sup_text: 监理轴线
+      sup_rate: 监理轴线合格率
+
+  - key: over_width
+    category: general
+    label: 开挖横断面每边最大超宽值
+    count_expr: "10 if river_length >= 100 else 8"
+    mode: offset
+    pass: [0.01, 0.5]
+    fail: [0.51, 0.8]
+    fail_ratio: 0.1
+    decimals: 2
+    aliases:
+      text: 超宽值
+      rate: 超宽值合格率
+      sup_text: 监理超宽值
+      sup_rate: 监理超宽值合格率
+
+  - key: area_ratio
+    category: general
+    label: 河坡超欠面积比
+    count_expr: "10 if river_length >= 100 else 8"
+    mode: absolute
+    pass: [1.0, 1.5]
+    fail: [[0.97, 0.99], [1.51, 1.53]]
+    fail_ratio: 0.1
+    decimals: 2
+    aliases:
+      text: 超欠面积比
+      rate: 超欠面积比合格率
+      sup_text: 监理超欠面积比
+      sup_rate: 监理超欠面积比合格率
+
+  - key: shallow_cross
+    category: general
+    label: 横向浅埂长度
+    design_expr: "round(min(bed_width * 0.05, 2), 2)"
+    design_decimals: 2
+    count_expr: "10 if river_length >= 100 else 8"
+    mode: offset
+    pass_pct: [-0.03, -0.01]
+    fail_pct: [-0.10, -0.04]
+    fail_ratio: 0.1
+    decimals: 2
+    aliases:
+      design: 横向浅埂设计值
+      text: 横向浅埂
+      rate: 横向浅埂合格率
+      sup_text: 监理横向浅埂
+      sup_rate: 监理横向浅埂合格率
+
+  - key: shallow_long
+    category: general
+    label: 纵向浅埂长度
+    count_expr: "max(1, floor(river_length / 50 + 0.5))"
+    mode: offset
+    pass: [0.01, 2.5]
+    fail: [2.51, 2.8]
+    fail_ratio: 0.1
+    decimals: 2
+    aliases:
+      text: 纵向浅埂
+      rate: 纵向浅埂合格率
+      sup_text: 监理纵向浅埂
+      sup_rate: 监理纵向浅埂合格率
+
+  - key: slope_grade
+    category: general
+    label: 水面以上河道边坡坡度
+    design_field: slope_ratio
+    design_display: "1:{design}"
+    count_expr: "max(6, (max(1, floor(river_length / 50 + 0.5))) + (max(1, floor(river_length / 50 + 0.5))) % 2)"
+    mode: ratio
+    pass_pct: [-0.05, 0.05]
+    fail_pct: [-0.15, -0.06]
+    fail_ratio: 0.1
+    decimals: 2
+    value_format: "1:{v}"
+    aliases:
+      design: 边坡坡度设计值
+      text: 边坡坡度
+      rate: 边坡坡度合格率
+      sup_text: 监理边坡坡度
+      sup_rate: 监理边坡坡度合格率
+
+derived:
+  # 记录表标题：{{类别}}现场实测记录表 / {{类别}}现场复测记录表
+  - key: 类别
+    expr: "'疏浚和清淤'"
+
+final_name: "{{ 工序 }}-{{ 单元工程 }}-{{ 分部工程 }}.{ext}"

@@ -1,0 +1,373 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+  background: #ffffff;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei',
+    'Segoe UI', Roboto, sans-serif;
+}
+
+/* 全站白底：覆盖 TDesign Layout 默认的页面灰底变量 */
+.app-shell {
+  height: 100vh;
+  --td-bg-color-page: #ffffff;
+  background: #ffffff;
+}
+
+.app-shell__content {
+  min-height: 0;
+  display: flex;
+  background: #ffffff;
+}
+
+/* 顶栏：左侧品牌 + 项目名称 + 工程名称 + 项目信息；右侧项目选择与操作 */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 48px;
+  padding: 0 16px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--td-border-level-1-color, #e7e7e7);
+}
+
+.app-header__left,
+.app-header__right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.app-header__project {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.app-header__engineering {
+  max-width: 420px;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--td-text-color-placeholder, rgba(0, 0, 0, 0.4));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-header__label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--td-text-color-secondary, rgba(0, 0, 0, 0.6));
+  white-space: nowrap;
+}
+
+/* 「默认项目」标签：选中 = 启动时自动打开该项目，未选中为灰边空底，可点击切换 */
+.default-project-tag {
+  cursor: pointer;
+  user-select: none;
+}
+
+.default-project-tag.is-disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* 工作区：左导航 + 右内容 */
+.workbench__body {
+  flex: 1;
+  min-height: 0;
+}
+
+.workbench__aside {
+  /* 固定宽度：工程名称再长也不会把导航栏撑宽 */
+  width: 260px;
+  flex: 0 0 260px;
+  height: 100%;
+  overflow-y: auto;
+  padding: 12px;
+  background: #ffffff;
+  border-right: 1px solid var(--td-border-level-1-color, #e7e7e7);
+}
+
+.workbench__main {
+  height: 100%;
+  overflow-y: auto;
+  padding: 12px 16px 32px;
+  background: #ffffff;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--td-text-color-primary, rgba(0, 0, 0, 0.9));
+}
+
+.section-title__text {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.section-title__sub {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--td-text-color-placeholder, rgba(0, 0, 0, 0.4));
+}
+
+/* 侧边导航（Menu）：占满侧栏宽度，长名称省略号 + hover 气泡显示全文 */
+.app-menu {
+  border-right: none;
+  /* TDesign Menu 会给根节点写 inline height:100%，把侧栏底部的
+     「新建分部工程」「分部管理」挤出可视区。这里按内容高度自动撑开，
+     滚动仍交给 .workbench__aside 自身。 */
+  height: auto !important;
+}
+
+.app-menu .t-menu__content {
+  flex: 1;
+  min-width: 0;
+}
+
+.menu-ellipsis {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 「小工具」菜单项：图标 + 文字，文字过长时省略号 */
+.menu-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.menu-tools > svg {
+  flex: none;
+}
+
+.menu-tools .menu-ellipsis {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 生成工序资料对话框：动态表单 + 底部导出方式 */
+.doc-gen__form {
+  display: flex;
+  flex-direction: column;
+}
+
+.doc-gen__export {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--td-border-level-1-color, #e7e7e7);
+}
+
+/* 导入项目划分：文件选择按钮 + 文件名 */
+.import-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.import-file__name {
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--td-text-color-secondary, rgba(0, 0, 0, 0.6));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aside-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* 单元工程下拉面板顶部的搜索框 */
+.cell-select__search {
+  padding: 0 4px 8px;
+}
+
+.dialog-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.dialog-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 项目档案卡：项目部 / 监理部去掉换行后的单行全称，仅作核对展示 */
+.project-dept__summary {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--td-text-color-placeholder, rgba(0, 0, 0, 0.4));
+  word-break: break-all;
+}
+
+.dialog-row__control {
+  flex: 1;
+  min-width: 0;
+}
+
+.form-hint {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--td-text-color-placeholder, rgba(0, 0, 0, 0.4));
+}
+
+.process-form__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 12px;
+  align-items: center;
+}
+
+.process-form__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.kv-row__error {
+  margin-left: 4px;
+  font-size: 12px;
+  color: var(--td-error-color, #d54941);
+}
+
+/* 试块记录页：标题外链（文字 + 链接图标）+ 折叠的连接配置 */
+.testblocks__site-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.testblocks__site-link > svg {
+  flex: none;
+}
+
+.testblocks__config {
+  margin-bottom: 4px;
+}
+
+/* 未收录提示：与表格留出间距，不挤在一起 */
+.testblocks__notice {
+  margin-bottom: 8px;
+}
+
+/* 分页器：右对齐，与表格留间距 */
+.testblocks__pager {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+/*
+ * 筛选下拉：最多露出 3 个候选项，超出纵向滚动。
+ * 弹层挂在 body 下，靠页面挂载时的 body 标记限定作用域，不影响其它页面的下拉。
+ * TDesign 默认滚动容器是 .t-select__dropdown .t-popup__content（max-height: 300px），
+ * 这里提高特异度覆盖；高度 = 3 × 选项高(28) + 列表上下内边距等 16px（实测 100px）。
+ */
+body.testblocks-scope .t-select__dropdown .t-popup__content {
+  max-height: 100px;
+}
+
+.process-panel {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--td-border-level-1-color, #e7e7e7);
+}
+
+.empty-tip {
+  padding: 40px 0;
+  text-align: center;
+  color: var(--td-text-color-placeholder, rgba(0, 0, 0, 0.4));
+}
+
+/* 弹窗内容超高时在 body 内滚动，保证底部「取消 / 确定」始终可见。
+   生成工序资料对话框字段较多，不限制高度会把 footer 顶出视口。 */
+.t-dialog__body {
+  max-height: 62vh;
+  overflow-y: auto;
+}
+
+.field__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--td-text-color-secondary, rgba(0, 0, 0, 0.6));
+}
+
+/* 标签右侧的填写提示图标：默认弱化，悬浮时提示由 Tooltip 呈现 */
+.field__hint-icon {
+  flex: none;
+  font-size: 14px;
+  color: var(--td-text-color-placeholder, rgba(0, 0, 0, 0.4));
+  cursor: help;
+}
+
+.is-selected-row > td {
+  background: var(--td-brand-color-light, #f2f3ff) !important;
+}
+
+.batch-grid {
+  display: grid;
+  gap: 8px;
+  align-items: center;
+}
+
+.batch-grid__head {
+  font-size: 12px;
+  color: var(--td-text-color-secondary, rgba(0, 0, 0, 0.6));
+}
+
+.batch-grid__empty {
+  padding: 20px 0;
+  text-align: center;
+  color: var(--td-text-color-placeholder, rgba(0, 0, 0, 0.4));
+}
+
+.batch-grid__actions {
+  display: flex;
+  justify-content: flex-end;
+}

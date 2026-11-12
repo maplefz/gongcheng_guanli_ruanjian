@@ -1,0 +1,144 @@
+# 送检指南（送检管理页下半部分「送检指南」折叠面板的数据源）
+#
+# 修改本文件后：页面下次请求会自动重新生成（按文件内容摘要判断，没改动就直接复用缓存，
+# 改了才重新解析），无需重启程序。
+#
+# 结构：
+#   common:   所有项目都会显示的条目
+#   projects: 按项目简称（与顶栏「选择项目」里的名称完全一致）追加的条目
+#
+# 每条记录固定 6 个字段，对应页面 6 列：
+#   category      类别（如 原材料 / 混凝土 / 土方 / 金属结构）
+#   project       送检项目（分项 / 材料名称）
+#   item          检测项目
+#   sample_count  样品数量（取样频率）
+#   standard      规范标准
+#   remark        备注
+#
+# 说明：下面 20 条为软件展示用的示例条目，覆盖水利 / 市政 / 房建常见送检项目。
+# 实际工程使用前，须由技术负责人按设计文件、合同与现行有效规范逐条核对
+# （尤其是取样频率与规范编号），本文件不代替项目检测计划。
+common:
+  - category: 混凝土
+    project: 混凝土工程
+    item: 混凝土抗压强度（标养 28 d）
+    sample_count: 3 组 / 100 m³（不足 100 m³ 按 1 组）
+    standard: GB/T 50081-2019
+    remark: 见证取样，同条件养护试块另行留置
+  - category: 混凝土
+    project: 混凝土工程
+    item: 混凝土抗渗性能
+    sample_count: 1 组 / 500 m³（每单位工程不少于 1 组）
+    standard: GB/T 50082-2009
+    remark: 有抗渗要求的部位必检
+  - category: 混凝土
+    project: 混凝土工程
+    item: 拌合物坍落度、含气量
+    sample_count: 每工作班或每 100 m³ 不少于 1 次
+    standard: GB/T 50080-2016
+    remark: 浇筑现场随车检测，异常时加密
+  - category: 混凝土
+    project: 砌筑砂浆
+    item: 砂浆抗压强度
+    sample_count: 1 组 / 250 m³ 砌体
+    standard: JGJ/T 70-2009
+    remark: 标养 28 d，每台班至少 1 组
+  - category: 原材料
+    project: 通用硅酸盐水泥
+    item: 胶砂强度、安定性、凝结时间
+    sample_count: 1 组 / 批（同厂家同编号不超过 200 t）
+    standard: GB 175-2023、GB/T 17671-2021
+    remark: 出厂合格证与进场复验报告一并归档
+  - category: 原材料
+    project: 热轧带肋钢筋
+    item: 屈服强度、抗拉强度、伸长率、弯曲性能
+    sample_count: 2 组 / 批（每批不大于 60 t）
+    standard: GB/T 1499.2-2018
+    remark: 见证取样，超过 60 t 每增加 40 t 增取 1 组
+  - category: 原材料
+    project: 钢筋焊接接头
+    item: 接头拉伸、弯曲
+    sample_count: 3 根 / 300 个同类型接头
+    standard: JGJ 18-2012
+    remark: 外观检查合格后切取试件
+  - category: 原材料
+    project: 建设用砂
+    item: 颗粒级配、含泥量、泥块含量
+    sample_count: 1 组 / 400 m³ 或 600 t
+    standard: GB/T 14684-2022
+    remark: 海砂须加检氯离子含量
+  - category: 原材料
+    project: 建设用卵石碎石
+    item: 颗粒级配、含泥量、压碎指标
+    sample_count: 1 组 / 400 m³ 或 600 t
+    standard: GB/T 14685-2022
+    remark: 料源变化时重新取样
+  - category: 原材料
+    project: 混凝土外加剂
+    item: 减水率、凝结时间差、抗压强度比
+    sample_count: 1 组 / 批（同厂家同品种）
+    standard: GB 8076-2008
+    remark: 与水泥做适应性试验后使用
+  - category: 原材料
+    project: 粉煤灰
+    item: 细度、需水量比、烧失量
+    sample_count: 1 组 / 200 t
+    standard: GB/T 1596-2017
+    remark: 掺量以配合比通知单为准
+  - category: 土方
+    project: 土方回填
+    item: 土工击实（最大干密度、最优含水率）
+    sample_count: 1 组 / 料源
+    standard: SL 237-1999
+    remark: 土质或料源改变时重做
+  - category: 土方
+    project: 土方回填
+    item: 压实度（环刀法 / 灌砂法）
+    sample_count: 每层每 100~200 m² 取 1 点
+    standard: GB 50202-2018
+    remark: 检测点须覆盖边角与接缝部位
+  - category: 道路
+    project: 沥青混合料
+    item: 马歇尔稳定度、流值、油石比
+    sample_count: 1 组 / 每台班
+    standard: JTG E20-2011
+    remark: 出厂温度与到场温度同步记录
+  - category: 道路
+    project: 水泥稳定碎石基层
+    item: 无侧限抗压强度（7 d）
+    sample_count: 1 组 / 2000 m²
+    standard: CJJ 1-2008
+    remark: 压实度与厚度同步验收
+  - category: 道路
+    project: 沥青混凝土面层
+    item: 压实度、厚度、弯沉值
+    sample_count: 每 1000 m² 测 1 点
+    standard: CJJ 1-2008
+    remark: 弯沉检测在面层完工后进行
+  - category: 管材
+    project: 钢筋混凝土排水管
+    item: 外观尺寸、内水压力、外压荷载
+    sample_count: 1 组 / 批
+    standard: GB/T 11836-2009
+    remark: 进场逐根检查承插口与裂缝
+  - category: 管材
+    project: 检查井盖与雨水箅
+    item: 承载能力、残留变形
+    sample_count: 1 组 / 批（同规格）
+    standard: GB/T 23858-2009
+    remark: 按设计荷载等级选对应等级
+  - category: 防水
+    project: 防水卷材
+    item: 拉力、延伸率、不透水性、低温柔性
+    sample_count: 1 组 / 批（同厂家同规格）
+    standard: GB 18173.1-2012
+    remark: 见证取样，复验合格后方可施工
+  - category: 结构实体
+    project: 混凝土结构实体
+    item: 钢筋保护层厚度、回弹法测强
+    sample_count: 按构件数量抽检，不少于 2% 且不少于 5 件
+    standard: GB 50204-2015、JGJ/T 23-2011
+    remark: 由监理与施工方共同选定检测部位
+
+# 项目专属条目（键 = 顶栏里的项目简称）；需要时按下面格式追加
+projects: {}

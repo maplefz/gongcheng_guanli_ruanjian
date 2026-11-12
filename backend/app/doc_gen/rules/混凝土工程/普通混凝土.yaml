@@ -1,0 +1,48 @@
+# 普通混凝土单元工程施工质量验收表（表号随浇筑部位类型变化）
+#
+# 只出一张验收表：窗口选「浇筑部位类型」，{{对应表号}} 与 {{浇筑部位类型}} 一起联动。
+type: putong_hunningtu
+title: 普通混凝土单元工程施工质量验收表
+label_en: Concrete Acceptance Form
+category: 混凝土工程
+category_en: Concrete
+description: |
+  只生成普通混凝土单元工程施工质量验收表。浇筑部位类型决定对应表号：
+  底板 C.46 / 墩墙 C.47 / 流道 C.48 / 排架与梁板柱 C.49。
+
+documents:
+  - name: 表A.40普通混凝土单元工程施工质量验收表
+    kind: docx
+    template: 混凝土工程/表A.40普通混凝土单元工程施工质量验收表.docx
+    output_name: "表A.40普通混凝土单元工程施工质量验收表_{{ separated_item_project_code }}.docx"
+
+form_fields:
+  - key: unit_volume
+    label: 单元工程量
+    alias: [单元工程量]
+    type: measure
+    default_unit: m³
+    unit_options: [m, m², m³, t, 个, 自定义]
+    section: 表头信息
+    note: 会打印在验收表表头。
+    placeholder: 例：1200
+
+  - key: pour_part
+    label: 浇筑部位类型
+    alias: [浇筑部位类型]
+    type: select
+    section: 浇筑信息
+    note: 选择后自动带出对应表号（底板 C.46 / 墩墙 C.47 / 流道 C.48 / 排架与梁板柱 C.49）。
+    placeholder: 请选择部位类型
+    options:
+      - { label: 底板, value: 底板 }
+      - { label: 墩墙, value: 墩墙 }
+      - { label: 流道, value: 流道 }
+      - { label: 排架与梁板柱, value: 排架与梁板柱 }
+
+derived:
+  # 对应表号由「浇筑部位类型」映射，未选时为空
+  - key: 对应表号
+    expr: "{'底板': 'C.46', '墩墙': 'C.47', '流道': 'C.48', '排架与梁板柱': 'C.49'}.get(浇筑部位类型, '')"
+
+final_name: "{{ 工序 }}-{{ 单元工程 }}-{{ 分部工程 }}.{ext}"
